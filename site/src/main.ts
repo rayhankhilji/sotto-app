@@ -97,6 +97,7 @@ interface Instrument {
   open(page: HTMLElement): Promise<void>;
   close(instant?: boolean): Promise<void>;
   layout(): void;
+  refit(): Promise<void>;
   shift: { x: number; y: number };
 }
 
@@ -104,6 +105,7 @@ function instrument(inst: HTMLElement): Instrument {
   const body = q(".i-body", inst);
   const shade = q(".i-shade-sheet", inst);
   const pillShade = q(".i-shade-pill", inst);
+  const lead = q(".i-lead", inst);
   const labelBox = q(".i-label", inst);
   const keys = q(".i-keys", inst);
   if (!body || !shade || !labelBox) throw new Error("instrument markup changed");
@@ -111,9 +113,11 @@ function instrument(inst: HTMLElement): Instrument {
   let W = 0;
   let H = 0;
   const shift = { x: 0, y: 0 };
+  const meter = q(".i-meter", inst);
   const pillWidth = () => {
     const text = labelBox.lastElementChild as HTMLElement | null;
-    return 14 + 8 + 10 + (text?.offsetWidth ?? 0) + 14;
+    const m = meter && inst.classList.contains("listening") ? meter.offsetWidth + 6 : 0;
+    return 14 + m + 8 + 10 + (text?.offsetWidth ?? 0) + 14;
   };
   let p = 1;
   let pw: Tween | undefined;
@@ -135,6 +139,8 @@ function instrument(inst: HTMLElement): Instrument {
     }
     inst.style.transform =
       shift.x || shift.y ? `translate(${shift.x * (1 - p)}px, ${shift.y * (1 - p)}px)` : "";
+    // A centred pill keeps its contents centred with it.
+    if (center && lead) lead.style.transform = `translateX(${side / 2}px)`;
   };
   pw = value(pillWidth(), () => draw());
   const width = pw;
@@ -159,6 +165,7 @@ function instrument(inst: HTMLElement): Instrument {
     morph,
     shift,
     layout,
+    refit: () => springTo(width, pillWidth()),
     label(text, instant = false) {
       const old = labelBox.lastElementChild as HTMLElement | null;
       if (old?.textContent === text) return;
@@ -200,6 +207,7 @@ function instrument(inst: HTMLElement): Instrument {
       page.classList.add("on");
     },
     async close(instant = false) {
+      layout();
       width.x = pillWidth();
       if (instant) {
         for (const el of content) el.style.opacity = "0";
@@ -470,12 +478,32 @@ function sees(): void {
     return s;
   });
   let gen = 0;
+  // The meter: a ring buffer of levels at 30 Hz, the newest entering at the wide end and flowing to the point.
+  const bars = qa("i", q(".i-meter", inst) ?? inst);
+  const levels = bars.map(() => 0);
+  let energy = 0;
+  const meterOn = () => {
+    let last = 0;
+    return hook((now) => {
+      if (now - last < 33) return;
+      last = now;
+      energy *= 0.86;
+      levels.unshift(energy * (0.7 + 0.3 * Math.sin(now / 47)));
+      levels.pop();
+      bars.forEach((b, i) => {
+        const e = 1 - (0.82 * i) / 12;
+        b.style.transform = `scaleY(${Math.max(2, 20 * e * (levels[i] ?? 0)) / 20})`;
+      });
+    });
+  };
 
   const run = async () => {
     const my = ++gen;
     const alive = () => my === gen;
     pg.classList.remove("on");
-    ui.label("Listening", true);
+    inst.classList.add("listening");
+    for (const b of bars) for (const a of b.getAnimations()) a.cancel();
+    ui.label("", true);
     await ui.close(true);
     inst.style.opacity = "0";
     words.style.opacity = "0";
@@ -539,8 +567,10 @@ function sees(): void {
       EASE.snappy.easing,
     );
     const room = words.clientWidth - 24;
+    const offMeter = meterOn();
     for (const s of spans) {
-      if (!alive()) return;
+      if (!alive()) return offMeter();
+      energy = 0.5 + 0.5 * (((s.textContent ?? "").length % 6) / 5);
       s.style.opacity = "1";
       play(s, [{ transform: "translateY(3px)", opacity: 0 }, {}], 120, OUT);
       const over = s.offsetLeft + s.offsetWidth - room;
@@ -548,9 +578,31 @@ function sees(): void {
       await wait(70);
     }
     await wait(500);
+    offMeter();
     if (!alive()) return;
+    // Release: the bars converge into the point and the words shrink into the pill.
+    const dot = q(".i-dot", inst);
+    const dx = dot?.getBoundingClientRect().left ?? 0;
+    bars.forEach((b, i) => {
+      play(
+        b,
+        [{}, { transform: `translateX(${dx - b.getBoundingClientRect().left}px) scaleY(0)` }],
+        EASE.snappy.ms,
+        EASE.snappy.easing,
+        i * 10,
+      );
+    });
     await play(words, [{}, { transform: "translateY(10px) scale(0.92)", opacity: 0 }], 200, EXIT);
     words.style.opacity = "0";
+    await wait(130);
+    const moving = [dot, q(".i-label", inst)].filter((x): x is HTMLElement => !!x);
+    const before = moving.map((el) => el.getBoundingClientRect().left);
+    inst.classList.remove("listening");
+    moving.forEach((el, i) => {
+      const shift = (before[i] ?? 0) - el.getBoundingClientRect().left;
+      play(el, [{ transform: `translateX(${shift}px)` }, {}], EASE.snappy.ms, EASE.snappy.easing);
+    });
+    ui.refit();
     inst.classList.add("thinking");
     for (const label of ["Reading the session", "Writing for Claude Code", "Checking your words"]) {
       ui.label(label);

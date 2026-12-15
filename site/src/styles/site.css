@@ -450,6 +450,29 @@ h1 .loose {
   color: rgb(255 255 255 / 0.5);
   white-space: nowrap;
 }
+.i-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.i-meter {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  margin-right: -4px;
+}
+.i-meter i {
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--instrument-ink);
+  transform: scaleY(0.1);
+}
+.inst.listening .i-meter {
+  display: flex;
+}
 .i-dot {
   flex: none;
   width: 8px;
@@ -538,14 +561,14 @@ h2 {
 
 /* ---------- it sees what you're building ---------- */
 .sees-demo {
-  margin-top: 56px;
+  margin-top: 44px;
   display: flex;
   justify-content: center;
 }
 .term {
   position: relative;
   width: min(100%, 980px);
-  height: 560px;
+  height: 520px;
   border-radius: 14px;
   background: var(--term-bg);
   color: var(--term-ink);
@@ -1119,6 +1142,7 @@ h2 {
   .inst.anim[data-anchor="center"]:not(.open) .i-body {
     clip-path: inset(calc(100% - 36px) calc(50% - var(--pw) / 2) 0 calc(50% - var(--pw) / 2) round 18px);
   }
+
   .inst.anim:not(.open) .i-shade-pill {
     opacity: 1;
   }

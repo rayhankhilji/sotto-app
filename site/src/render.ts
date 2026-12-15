@@ -138,12 +138,24 @@ function pageHtml(e: PromptExample, hidden: boolean, extra = ""): string {
  * The instrument, drawn open. `anchor` says where the pill sits when it is closed: bottom left (the hero, where
  * the pill is the hairpin's point) or bottom centre (like the app, centred over the window).
  */
-export function instrumentHtml(pages: string, label: string, anchor: "left" | "center", cls = ""): string {
+/** The app's hairpin meter: 13 bars whose envelope narrows into the point (DIRECTION-v2). */
+const METER = `<span class="i-meter" aria-hidden="true">${Array.from(
+  { length: 13 },
+  (_, i) => `<i style="--e:${(1 - (0.82 * i) / 12).toFixed(3)}"></i>`,
+).join("")}</span>`;
+
+export function instrumentHtml(
+  pages: string,
+  label: string,
+  anchor: "left" | "center",
+  cls = "",
+  meter = false,
+): string {
   return `<div class="inst ${cls}" data-anchor="${anchor}">
 <div class="i-shade i-shade-sheet" aria-hidden="true"></div><div class="i-shade i-shade-pill" aria-hidden="true"></div>
 <div class="i-body">${pages}
 <span class="i-more" aria-hidden="true"></span>
-<div class="i-foot"><span class="i-dot" aria-hidden="true"></span><span class="i-label"><span>${esc(label)}</span></span>${KEYS}</div>
+<div class="i-foot"><span class="i-lead">${meter ? METER : ""}<span class="i-dot" aria-hidden="true"></span><span class="i-label"><span>${esc(label)}</span></span></span>${KEYS}</div>
 </div></div>`;
 }
 
@@ -213,7 +225,7 @@ export function seesHtml(e: PromptExample): string {
 </div>
 <div class="chips" aria-hidden="true"><span class="chip" data-from="repo">${esc(e.repo.name)}</span><span class="chip" data-from="stack">${stack}</span><span class="chip" data-from="session">Claude's last turn</span></div>
 <p class="heard" aria-label="You said"><span>${esc(e.utterance)}</span></p>
-${instrumentHtml(page, "your words kept", "center", "sees-inst anim")}
+${instrumentHtml(page, "your words kept", "center", "sees-inst anim", true)}
 </div>`;
 }
 
