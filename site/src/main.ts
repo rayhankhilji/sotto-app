@@ -259,7 +259,7 @@ function hero(): void {
     ui.layout();
     const dotX = inst.offsetLeft + 18;
     const dotY = inst.offsetTop + inst.offsetHeight - 18;
-    const ax = wide() ? dotX : W * 0.44;
+    const ax = wide() ? dotX : W * 0.52;
     const ay = wide() ? dotY : 132;
     ui.shift.x = ax - dotX;
     ui.shift.y = ay - dotY;
@@ -267,7 +267,7 @@ function hero(): void {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     paths[0]?.setAttribute("d", d.upper);
     paths[1]?.setAttribute("d", d.lower);
-    grad?.setAttribute("x1", String(ax * (wide() ? 0.62 : 0.55)));
+    grad?.setAttribute("x1", String(ax * (wide() ? 0.62 : 0.72)));
     grad?.setAttribute("x2", String(ax - 16));
     paths.forEach((path, i) => {
       lens[i] = path.getTotalLength();
