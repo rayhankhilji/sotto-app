@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sotto · Say it loosely. Send it precisely.</title>
+<meta name="description" content="Hold a key and ramble while you work in Claude Code, Codex, Cursor or Gemini CLI. Sotto reads your repo and writes the prompt a specialist would, for the model on the other end.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f7f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Sotto · Say it loosely. Send it precisely.">
+<meta property="og:description" content="Ramble at your Mac. Sotto writes the prompt a specialist would, for Claude Code, Codex, Cursor or Gemini CLI.">
+<meta property="og:image" content="https://sottovoice.online/assets/og.png">
+<link rel="canonical" href="https://sottovoice.online/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/HostGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/SplineSansMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<!-- @styles -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="sr-only">Sotto home</span><!-- @lockup --></a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#context">What it reads</a>
+      <a href="#models">Models</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <h1 id="hero-title"><span class="loose">Say it loosely.</span> <span class="tight">Send it precisely.</span></h1>
+    <div class="hero-row">
+      <p class="lead">Hold a key and ramble while you work in Claude Code, Codex, Cursor or Gemini CLI. Sotto reads your repo, works out what you mean, and writes the prompt a specialist would, for the model on the other end.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/rayhankhilji/sotto-app/releases/latest/download/Sotto-AppleSilicon.dmg">Download for Mac</a>
+        <p class="fine">Apple silicon · <a href="https://github.com/rayhankhilji/sotto-app/releases/latest/download/Sotto-Intel.dmg">Intel</a> · macOS 26 or later<br>Free with a local model or your own key</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section wrap" aria-label="Live example">
+    <div class="demo-bar">
+      <div class="tabs" role="tablist" aria-label="Examples"><!-- @tabs --></div>
+      <button type="button" class="replay" hidden>Play again</button>
+    </div>
+    <div class="demo" id="demo"><!-- @demo --></div>
+    <p class="provenance">Real output from Sotto's compiler: your words, one call to <!-- @model -->, then a deterministic render for each agent. Switch the target to see the same intent written four ways. Hover or tap a highlighted term.</p>
+  </section>
+
+  <section class="section wrap" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">One key, start to finish</h2>
+    <div class="steps">
+      <article class="step">
+        <div class="step-art" aria-hidden="true"><span class="kc kc-big">fn</span></div>
+        <h3>Hold it and ramble</h3>
+        <p>Talk the way you think: half sentences, second thoughts, “no wait”. Apple's on-device recogniser transcribes as you speak.</p>
+      </article>
+      <article class="step">
+        <div class="step-art" aria-hidden="true"><span class="ctx-pill">pool-hall</span><span class="ctx-pill">three.js</span><span class="ctx-pill">CLAUDE.md</span></div>
+        <h3>Sotto works out what you mean</h3>
+        <p>It reads where you're talking: the repo, its stack, your agent instructions and what the agent just did. One model call turns your words into a brief.</p>
+      </article>
+      <article class="step">
+        <div class="step-art" aria-hidden="true"><span class="kc">↩</span><span class="kc">⌘↩</span><span class="kc">E</span></div>
+        <h3>Return to send it</h3>
+        <p>The prompt lands where your cursor is. Return inserts it, ⌘Return sends it, E lets you edit first, Esc throws it away.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="context" aria-labelledby="context-title">
+    <div class="split">
+      <div>
+        <h2 id="context-title">It knows what you're working on</h2>
+        <p class="sub">Context is gathered and trimmed on your Mac. Nothing is uploaded to index your code.</p>
+        <dl class="reads">
+          <div><dt>The repo</dt><dd>Name, stack and layout, so “in the browser” becomes three.js in your Vite app.</dd></div>
+          <div><dt>Your agent's instructions</dt><dd>CLAUDE.md, AGENTS.md, GEMINI.md and Cursor rules, so prompts respect your house rules.</dd></div>
+          <div><dt>The live session</dt><dd>The last few turns of your Claude Code or Codex session, so “no, still too bright” means something.</dd></div>
+          <div><dt>Git and selection</dt><dd>Branch, recent commits, what's uncommitted, and any text you've selected.</dd></div>
+        </dl>
+      </div>
+      <figure class="followup" aria-label="A follow-up compiled from the session"><!-- @followup --></figure>
+    </div>
+  </section>
+
+  <section class="section wrap" id="terms" aria-labelledby="terms-title">
+    <div class="split split-rev">
+      <figure class="term-figure"><!-- @term --></figure>
+      <div>
+        <h2 id="terms-title">Specialist words, only where they decide something</h2>
+        <p class="sub">Most good briefs use one technical term or none. Sotto adds a term only when it settles a choice you implied but couldn't name, and only from curated lexicons with sources.</p>
+        <p class="sub">Yellow always marks what Sotto added. Everything else is your words or your repo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="agents" aria-labelledby="agents-title">
+    <h2 id="agents-title">Written for the model on the other end</h2>
+    <p class="sub narrow">Claude reads XML-tagged context. Codex wants a goal, constraints and a done-when. Gemini takes constraints first. The same intent is rendered for each instantly, without another model call.</p>
+    <div class="formats"><!-- @formats --></div>
+  </section>
+
+  <section class="section wrap" id="models" aria-labelledby="models-title">
+    <div class="split">
+      <div>
+        <h2 id="models-title">Any model, including the one on your laptop</h2>
+        <p class="sub">Run it free and offline with Ollama or LM Studio, bring your own key, or let Sotto Cloud run it. Auto picks the best one you have, in the order you choose.</p>
+      </div>
+      <ul class="providers">
+        <li><span>Ollama</span><span class="tag">On your Mac</span></li>
+        <li><span>LM Studio</span><span class="tag">On your Mac</span></li>
+        <li><span>Any OpenAI-compatible server</span><span class="tag">Your URL</span></li>
+        <li><span>OpenRouter</span><span class="tag">Your key</span></li>
+        <li><span>Anthropic</span><span class="tag">Your key</span></li>
+        <li><span>OpenAI</span><span class="tag">Your key</span></li>
+        <li><span>Groq</span><span class="tag">Your key</span></li>
+        <li><span>Gemini</span><span class="tag">Your key</span></li>
+        <li><span>Sotto Cloud</span><span class="tag">We host it</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Your words stay yours</h2>
+    <ul class="facts">
+      <li><h3>Speech on device</h3><p>Apple's on-device recogniser transcribes by default. Audio never leaves your Mac.</p></li>
+      <li><h3>Context stays local</h3><p>Your repo and sessions are read on your Mac. With a local model, nothing leaves it at all.</p></li>
+      <li><h3>Only what's needed</h3><p>With a hosted model, only the trimmed request for that one prompt is sent.</p></li>
+      <li><h3>No telemetry</h3><p>No analytics, no prompt logging. Keys stay in your Keychain.</p></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="pricing" aria-labelledby="pricing-title">
+    <h2 id="pricing-title">Pricing</h2>
+    <div class="plans">
+      <article class="plan">
+        <h3>Free</h3>
+        <p class="plan-line">Use a local model or your own API key.</p>
+        <ul>
+          <li>The full app: compile, retarget, history, lexicons</li>
+          <li>Ollama, LM Studio or any OpenAI-compatible server</li>
+          <li>Your own OpenRouter, Anthropic, OpenAI, Groq or Gemini key</li>
+          <li>No account</li>
+        </ul>
+        <a class="btn btn-primary" href="#download">Download</a>
+      </article>
+      <article class="plan">
+        <h3>Sotto Cloud</h3>
+        <p class="plan-line">No keys, no setup. We run the model for you.</p>
+        <ul>
+          <li>Free to start, with a weekly allowance of compiles</li>
+          <li>Pro removes the weekly cap and adds a stronger model</li>
+          <li>Prompts and answers are never logged or stored</li>
+        </ul>
+        <!-- Ask (brand → user): the Pro price is undecided. Add it here once it is set; don't guess. -->
+        <p class="plan-price">Pro pricing will be announced at launch.</p>
+        <a class="btn" href="#download">Turn it on in the app</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap download" id="download" aria-labelledby="download-title">
+    <div class="download-in">
+      <!-- @markbig -->
+      <h2 id="download-title">Get Sotto for Mac</h2>
+      <p class="sub">Requires macOS 26 or later.</p>
+      <div class="dl-buttons">
+        <a class="btn btn-primary" href="https://github.com/rayhankhilji/sotto-app/releases/latest/download/Sotto-AppleSilicon.dmg">Apple silicon</a>
+        <a class="btn" href="https://github.com/rayhankhilji/sotto-app/releases/latest/download/Sotto-Intel.dmg">Intel</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+    <div class="faq">
+      <details><summary>Is this just dictation?</summary><p>No. Dictation types what you said. Sotto works out what you meant and writes the prompt for your agent: the outcome first, your own concrete phrases, what to avoid and how to check it's done. Outside an agent it still gives you clean dictation.</p></details>
+      <details><summary>Will it change what I said?</summary><p>Your concrete phrases are kept word for word. That's checked on every prompt and shown on the card. Sotto adds structure and, now and then, one technical term, highlighted so you can see it and hover for what it means.</p></details>
+      <details><summary>Which agents does it write for?</summary><p>Claude Code, Codex, Cursor and Gemini CLI each get a prompt shaped the way that model reads best. Anything else gets a clean, structured prompt. You can switch the target on the card before sending.</p></details>
+      <details><summary>Do I need an API key?</summary><p>No. Use Ollama or LM Studio on your Mac, or use Sotto Cloud's free tier. If you already have a key, any major provider works.</p></details>
+      <details><summary>What gets sent, and where?</summary><p>With a local model, nothing leaves your Mac. With a hosted model, only the trimmed request for that prompt goes to the provider you chose. Audio is transcribed on device by default. There is no telemetry.</p></details>
+      <details><summary>What if it gets me wrong?</summary><p>If two readings would build different things, it asks one short question first. Every prompt can be edited with E before it's sent, or dropped with Esc.</p></details>
+      <details><summary>Does it work on Intel Macs?</summary><p>Yes. There is an Intel build. Both need macOS 26 or later.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="/"><span class="sr-only">Sotto home</span><!-- @lockup --></a>
+    <p>Your intent, in a specialist's precision.</p>
+    <p class="fine">© 2026 Sotto</p>
+  </div>
+</footer>
+<!-- @script -->
+</body>
+</html>

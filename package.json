@@ -1,0 +1,17 @@
+{
+  "name": "sotto-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "site:sync": "bun site/sync.ts",
+    "site:build": "bun site/build.ts",
+    "site:watch": "bun site/build.ts --watch",
+    "site:preview": "bun site/scripts/deploy-preview.ts",
+    "check": "tsc -p site && biome check . && bun test site"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/bun": "^1.4.5",
+    "typescript": "^5.9.0"
+  }
+}

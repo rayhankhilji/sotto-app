@@ -1,0 +1,9 @@
+# Vercel serves the built files at the repo root as they are. The site's sources, tooling and the
+# preview gate are not part of the public site.
+site/
+node_modules/
+package.json
+bun.lock
+biome.json
+.gitignore
+README.md
