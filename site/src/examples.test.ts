@@ -45,14 +45,15 @@ describe("segments", () => {
 });
 
 describe("keptSpans", () => {
-  test("finds phrases in order and skips up to two filler words", () => {
-    const u = "the felt should kind of glow green";
-    const [span] = keptSpans(u, ["the felt should glow green"]);
-    expect(span && u.slice(...span)).toBe(u);
+  test("underlines runs of four or more of the user's words that the prompt repeats verbatim", () => {
+    const u = "ok so the felt should glow green, um, and it's late";
+    const spans = keptSpans(u, "Make the felt should glow green under the lamps.");
+    expect(spans.map((s) => u.slice(...s))).toEqual(["the felt should glow green"]);
   });
 
-  test("does not match across real words", () => {
-    expect(keptSpans("the felt definitely should glow", ["the felt should glow"])).toEqual([]);
+  test("ignores case, punctuation and curly apostrophes, and skips runs shorter than four words", () => {
+    expect(keptSpans("It’s Way Too Bright", "it's way too bright.").length).toBe(1);
+    expect(keptSpans("way too bright", "way too bright")).toEqual([]);
   });
 });
 

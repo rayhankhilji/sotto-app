@@ -61,9 +61,13 @@ function termHtml(e: PromptExample, target: string): string {
   const prompt = e.renders[target]?.prompt ?? "";
   const term = e.terms[0];
   if (!term) throw new Error(`${e.id} has no added term to show`);
-  const lines = prompt.split("\n");
-  const at = lines.findIndex((l) => l.toLowerCase().includes(term.term.toLowerCase()));
-  const excerpt = lines.slice(Math.max(0, at - 1), at + 1).join("\n");
+  // The sentence that applies the term appears in the prompt verbatim; show just that.
+  let excerpt = term.use && prompt.includes(term.use) ? term.use : "";
+  if (!excerpt) {
+    const lines = prompt.split("\n");
+    const at = lines.findIndex((l) => l.toLowerCase().includes(term.term.toLowerCase()));
+    excerpt = lines.slice(Math.max(0, at - 1), at + 1).join("\n");
+  }
   const body = segments(excerpt, [term])
     .map((s) =>
       s.term

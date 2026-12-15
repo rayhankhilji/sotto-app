@@ -106,6 +106,18 @@ if (demo && tabs && replay && firstExample) {
     if (chip?.dataset.target) retarget(chip.dataset.target);
   });
 
+  // Keep an open term explanation inside the viewport: terms can sit anywhere in a wrapped line.
+  const place = (event: Event) => {
+    const term = (event.target as Element).closest<HTMLElement>(".term");
+    const gloss = term?.querySelector<HTMLElement>(".gloss");
+    if (!gloss) return;
+    gloss.style.removeProperty("--nudge");
+    const over = gloss.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+    if (over > 0) gloss.style.setProperty("--nudge", `${-Math.ceil(over)}px`);
+  };
+  demo.addEventListener("mouseover", place);
+  demo.addEventListener("focusin", place);
+
   // Arrow keys move between chips, like a native segmented control.
   demo.addEventListener("keydown", (event) => {
     const chip = (event.target as Element).closest<HTMLButtonElement>(".chip");

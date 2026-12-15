@@ -31,8 +31,13 @@ export function markSvg(size: number, cls = ""): string {
 }
 
 /** The utterance as words (so playback can reveal them) with the phrases Sotto kept underlined. */
+/** The prompt the "kept word for word" underline is measured against: the one for the agent you were in. */
+function keptAgainst(e: PromptExample): string {
+  return e.renders[e.agent]?.prompt ?? "";
+}
+
 export function utteranceHtml(e: Example): string {
-  const spans = e.kind === "prompt" ? keptSpans(e.utterance, e.intent.specifics) : [];
+  const spans = e.kind === "prompt" ? keptSpans(e.utterance, keptAgainst(e)) : [];
   const parts: string[] = [];
   let i = 0;
   const words = (text: string) =>
@@ -114,7 +119,7 @@ export function contextHtml(e: Example): string {
 
 /** The demo's inner markup for one example and target. */
 const hasKept = (e: Example): boolean =>
-  e.kind === "prompt" && keptSpans(e.utterance, e.intent.specifics).length > 0;
+  e.kind === "prompt" && keptSpans(e.utterance, keptAgainst(e)).length > 0;
 
 export function demoHtml(e: Example, target: string): string {
   const last = e.lastAgentTurn
@@ -146,13 +151,48 @@ export function exampleTabsHtml(examples: readonly Example[], active: string): s
 }
 
 /** Four renders of the same intent, side by side, trimmed to the first lines. */
-export function formatsHtml(e: PromptExample, lines = 14): string {
+/**
+ * The layout each agent gets once a brief needs structure (three or more kinds of content, or pasted text).
+ * Section order mirrors @sotto/core's renderer (packages/core/src/render.ts); short briefs are plain prose.
+ */
+const LAYOUTS: Record<string, { lines: string[]; note: string }> = {
+  "claude-code": {
+    lines: [
+      "<goal>",
+      "<in_my_words>",
+      "<approach>",
+      "<constraints>",
+      "<context>",
+      "<done_when>",
+      "<not_decided>",
+    ],
+    note: "XML tags around each kind of content; pasted text in <selection>.",
+  },
+  codex: {
+    lines: ["## Goal", "## Context", "## Constraints", "## Done when"],
+    note: "Markdown sections: goal, context, constraints, done when.",
+  },
+  cursor: {
+    lines: [
+      "The goal, in a sentence",
+      "Files: @path/you/named.ts",
+      "## Approach",
+      "## Constraints",
+      "## Done when",
+    ],
+    note: "Plain Markdown, with files you named as @-mentions.",
+  },
+  "gemini-cli": {
+    lines: ["## Constraints", "## Context", "## Done when", "## Task"],
+    note: "Constraints first, the task last.",
+  },
+};
+
+export function formatsHtml(e: PromptExample): string {
   return TARGET_ORDER.map((t) => {
     const r = e.renders[t.agent];
-    if (!r) return "";
-    const all = r.prompt.split("\n");
-    const shown = all.slice(0, lines).join("\n");
-    const more = all.length > lines ? `<span class="more">${all.length - lines} more lines</span>` : "";
-    return `<figure class="format"><figcaption>${esc(t.app)}<span>${esc(r.profile)}</span></figcaption><pre>${esc(shown)}</pre>${more}</figure>`;
+    const layout = LAYOUTS[t.agent];
+    if (!r || !layout) return "";
+    return `<figure class="format"><figcaption>${esc(t.app)}<span>${esc(r.profile)}</span></figcaption><pre>${esc(layout.lines.join("\n"))}</pre><p class="more">${esc(layout.note)}</p></figure>`;
   }).join("");
 }

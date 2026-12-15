@@ -84,6 +84,7 @@ function parseTerm(v: unknown, at: string): TermUse {
   };
   if (v.replaces !== undefined) t.replaces = str(v.replaces, `${at}.replaces`);
   if (v.gloss !== undefined) t.gloss = str(v.gloss, `${at}.gloss`);
+  if (v.use !== undefined) t.use = str(v.use, `${at}.use`);
   return t;
 }
 
@@ -143,6 +144,7 @@ export function parseExamples(json: unknown): Example[] {
         keep: strings(intent.keep, `${at}.intent.keep`),
         suggestions: strings(intent.suggestions, `${at}.intent.suggestions`),
         scope: intent.scope === "minimal" || intent.scope === "ambitious" ? intent.scope : "normal",
+        ...(intent.symptom === undefined ? {} : { symptom: str(intent.symptom, `${at}.intent.symptom`) }),
       },
     };
   });
@@ -173,51 +175,47 @@ export function segments(prompt: string, terms: readonly TermUse[]): Segment[] {
 
 // ---------- which of the user's words were kept ----------
 
-const WORD = /[\p{L}\p{N}']+/gu;
-const FILLER = new Set(["um", "uh", "like", "kind", "of", "just", "so", "really", "basically"]);
-
+const WORD = /[\p{L}\p{N}'’]+/gu;
 const fold = (w: string) => w.toLowerCase().replace(/['’]/g, "'");
+/** Shortest run of the user's words that counts as kept word for word. */
+const MIN_RUN = 4;
 
 /**
- * Character ranges in the utterance that each kept phrase came from. The model drops filler ("kind of")
- * when it copies a phrase, so words match in order with up to two skipped utterance words between them.
+ * Character spans of the utterance whose words appear in the prompt verbatim, in runs of at least
+ * MIN_RUN words (case and punctuation ignored). This is what the "Kept word for word" underline shows.
  */
-export function keptSpans(utterance: string, phrases: readonly string[]): [number, number][] {
+export function keptSpans(utterance: string, prompt: string): [number, number][] {
   const words = [...utterance.matchAll(WORD)].map((m) => ({
     w: fold(m[0]),
     start: m.index,
     end: m.index + m[0].length,
   }));
-  const spans: [number, number][] = [];
-  for (const phrase of phrases) {
-    const want = [...phrase.matchAll(WORD)].map((m) => fold(m[0]));
-    if (want.length === 0) continue;
-    for (let i = 0; i < words.length; i++) {
-      if (words[i]?.w !== want[0]) continue;
-      let j = i;
-      let k = 1;
-      let skipped = 0;
-      while (k < want.length && j + 1 < words.length) {
-        const next = words[j + 1];
-        if (!next) break;
-        if (next.w === want[k]) {
-          k++;
-          j++;
-          skipped = 0;
-        } else if (skipped < 2 && FILLER.has(next.w)) {
-          j++;
-          skipped++;
-        } else break;
-      }
-      const a = words[i];
-      const b = words[j];
-      if (k === want.length && a && b) {
-        spans.push([a.start, b.end]);
-        break;
-      }
-    }
+  const p = [...prompt.matchAll(WORD)].map((m) => fold(m[0]));
+  const grams = new Set<string>();
+  for (let i = 0; i + MIN_RUN <= p.length; i++) grams.add(p.slice(i, i + MIN_RUN).join(" "));
+  const covered = new Array<boolean>(words.length).fill(false);
+  for (let i = 0; i + MIN_RUN <= words.length; i++) {
+    if (
+      grams.has(
+        words
+          .slice(i, i + MIN_RUN)
+          .map((x) => x.w)
+          .join(" "),
+      )
+    )
+      covered.fill(true, i, i + MIN_RUN);
   }
-  return spans.sort((x, y) => x[0] - y[0]);
+  const spans: [number, number][] = [];
+  for (let i = 0; i < words.length; i++) {
+    if (!covered[i]) continue;
+    let j = i;
+    while (j + 1 < words.length && covered[j + 1]) j++;
+    const a = words[i];
+    const b = words[j];
+    if (a && b) spans.push([a.start, b.end]);
+    i = j;
+  }
+  return spans;
 }
 
 export function fidelitySummary(e: PromptExample, target: string): { ok: boolean; text: string } {
@@ -228,6 +226,8 @@ export function fidelitySummary(e: PromptExample, target: string): { ok: boolean
   }
   const n = e.terms.length;
   const terms = n === 0 ? "No terms added" : `${n} ${n === 1 ? "term" : "terms"} added`;
+  // Same line as the app (design/app/SPEC.md): phrases the compiler kept as quotes, else that it checked.
   const k = e.intent.specifics.length;
-  return { ok: true, text: `${terms} · ${k} ${k === 1 ? "phrase" : "phrases"} kept` };
+  const words = k === 0 ? "your words checked" : `${k} ${k === 1 ? "phrase" : "phrases"} kept`;
+  return { ok: true, text: `${terms} · ${words}` };
 }

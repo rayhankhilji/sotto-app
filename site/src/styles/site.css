@@ -451,21 +451,20 @@ a {
   cursor: help;
   outline-offset: 1px;
 }
-.term::before {
-  content: "";
-  position: absolute;
-  inset: -1px -3px;
-  border-radius: var(--radius-xs);
-  background: var(--color-signal-tint);
-  transform-origin: left center;
-}
+/* The highlight is a background on the term's text, so it follows the term when it wraps across lines. */
 .term .t {
-  position: relative;
+  margin: -1px -3px;
+  padding: 1px 3px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(var(--color-signal-tint), var(--color-signal-tint)) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .gloss {
   position: absolute;
   z-index: 3;
   left: -3px;
+  translate: var(--nudge, 0) 0;
   top: calc(100% + 8px);
   width: min(300px, 80vw);
   padding: var(--space-12) var(--space-16);
@@ -599,7 +598,7 @@ a {
   animation: settle var(--duration-base) var(--ease-enter) both;
   animation-delay: calc(var(--i) * var(--duration-stagger));
 }
-.demo.is-settling .term::before {
+.demo.is-settling .term .t {
   animation: highlight var(--duration-fast) var(--ease-highlight) both;
   animation-delay: calc(13 * var(--duration-stagger) + var(--duration-base));
 }
@@ -628,7 +627,7 @@ a {
 }
 @keyframes highlight {
   from {
-    transform: scaleX(0);
+    background-size: 0% 100%;
   }
 }
 @keyframes fade {
@@ -733,8 +732,11 @@ a {
   transform: none;
 }
 
-.formats {
+.formats-label {
   margin-top: var(--space-40);
+}
+.formats {
+  margin-top: var(--space-12);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-16);
@@ -979,6 +981,10 @@ a {
 
 /* phone */
 @media (max-width: 680px) {
+  /* Closed explanations take no space, so they can't widen the page. */
+  .term:not(:hover, :focus, :focus-within) .gloss {
+    display: none;
+  }
   .wrap {
     padding: 0 var(--space-20);
   }

@@ -1,6 +1,12 @@
 {
   "model": "openrouter/anthropic/claude-sonnet-5.5",
   "label": "Claude Sonnet 5.5",
-  "coreCommit": "8433d65",
-  "generatedAt": "2026-12-15T08:00:44.661Z"
+  "coreCommit": "bbfbdcb",
+  "recordedAt": {
+    "pool-hall": "bbfbdcb",
+    "pool-hall-followup": "bbfbdcb",
+    "platformer-jump": "bbfbdcb",
+    "share-question": "bbfbdcb"
+  },
+  "generatedAt": "2026-12-15T08:22:09.782Z"
 }

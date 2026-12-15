@@ -11,6 +11,8 @@ export interface TermUse {
   entryId: string;
   replaces?: string;
   settles: string;
+  /** The sentence that applies the term to this request; it appears verbatim in the prompt. */
+  use?: string;
   gloss?: string;
 }
 
@@ -26,6 +28,8 @@ export interface Intent {
   constraints: string[];
   avoid: string[];
   doneWhen: string[];
+  /** For follow-ups: what is wrong now, in the user's terms. */
+  symptom?: string;
   keep: string[];
   suggestions: string[];
   scope: "minimal" | "normal" | "ambitious";

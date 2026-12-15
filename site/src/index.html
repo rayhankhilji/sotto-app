@@ -55,7 +55,7 @@
       <button type="button" class="replay" hidden>Play again</button>
     </div>
     <div class="demo" id="demo"><!-- @demo --></div>
-    <p class="provenance">Real output from Sotto's compiler: your words, one call to <!-- @model -->, then a deterministic render for each agent. Switch the target to see the same intent written four ways. Hover or tap a highlighted term.</p>
+    <p class="provenance">Real output from Sotto's compiler: your words, one call to <!-- @model -->, then a deterministic render for the agent you picked. Switch the target to see what changes for each. Hover or tap a highlighted term.</p>
   </section>
 
   <section class="section wrap" id="how" aria-labelledby="how-title">
@@ -108,7 +108,8 @@
 
   <section class="section wrap" id="agents" aria-labelledby="agents-title">
     <h2 id="agents-title">Written for the model on the other end</h2>
-    <p class="sub narrow">Claude reads XML-tagged context. Codex wants a goal, constraints and a done-when. Gemini takes constraints first. The same intent is rendered for each instantly, without another model call.</p>
+    <p class="sub narrow">Most requests become a short paragraph in plain words, because that's what agents follow best. When a brief needs structure, each agent gets the layout its makers recommend, and each model gets what it needs, like telling Sonnet 5.5 to stop once the work you asked for is done. All of it is rendered instantly, without another model call.</p>
+    <p class="formats-label label">Layout for longer briefs</p>
     <div class="formats"><!-- @formats --></div>
   </section>
 
@@ -188,7 +189,7 @@
     <div class="faq">
       <details><summary>Is this just dictation?</summary><p>No. Dictation types what you said. Sotto works out what you meant and writes the prompt for your agent: the outcome first, your own concrete phrases, what to avoid and how to check it's done. Outside an agent it still gives you clean dictation.</p></details>
       <details><summary>Will it change what I said?</summary><p>Your concrete phrases are kept word for word. That's checked on every prompt and shown on the card. Sotto adds structure and, now and then, one technical term, highlighted so you can see it and hover for what it means.</p></details>
-      <details><summary>Which agents does it write for?</summary><p>Claude Code, Codex, Cursor and Gemini CLI each get a prompt shaped the way that model reads best. Anything else gets a clean, structured prompt. You can switch the target on the card before sending.</p></details>
+      <details><summary>Which agents does it write for?</summary><p>Claude Code, Codex, Cursor and Gemini CLI. Short requests become a short paragraph for any of them; longer briefs get the layout each one reads best. Anything else gets a clean, structured prompt. You can switch the target on the card before sending.</p></details>
       <details><summary>Do I need an API key?</summary><p>No. Use Ollama or LM Studio on your Mac, or use Sotto Cloud's free tier. If you already have a key, any major provider works.</p></details>
       <details><summary>What gets sent, and where?</summary><p>With a local model, nothing leaves your Mac. With a hosted model, only the trimmed request for that prompt goes to the provider you chose. Audio is transcribed on device by default. There is no telemetry.</p></details>
       <details><summary>What if it gets me wrong?</summary><p>If two readings would build different things, it asks one short question first. Every prompt can be edited with E before it's sent, or dropped with Esc.</p></details>
