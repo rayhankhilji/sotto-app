@@ -158,16 +158,22 @@ export type Segment = { text: string; term?: TermUse };
 export function segments(prompt: string, terms: readonly TermUse[]): Segment[] {
   const lower = prompt.toLowerCase();
   const hits = terms
-    .map((term) => ({ term, at: lower.indexOf(term.term.toLowerCase()) }))
-    .filter((h) => h.at >= 0)
+    .map((term) => {
+      // A lexicon term may carry an aside the render leaves out: "seamless (gapless) looping" → "seamless looping".
+      const full = term.term.toLowerCase();
+      const short = full.replace(/\s*\([^)]*\)/g, "").trim();
+      const at = lower.indexOf(full);
+      return at >= 0 ? { term, at, len: full.length } : { term, at: lower.indexOf(short), len: short.length };
+    })
+    .filter((h) => h.at >= 0 && h.len > 0)
     .sort((a, b) => a.at - b.at);
   const out: Segment[] = [];
   let cursor = 0;
-  for (const { term, at } of hits) {
+  for (const { term, at, len } of hits) {
     if (at < cursor) continue;
     if (at > cursor) out.push({ text: prompt.slice(cursor, at) });
-    out.push({ text: prompt.slice(at, at + term.term.length), term });
-    cursor = at + term.term.length;
+    out.push({ text: prompt.slice(at, at + len), term });
+    cursor = at + len;
   }
   if (cursor < prompt.length) out.push({ text: prompt.slice(cursor) });
   return out;
@@ -230,4 +236,34 @@ export function fidelitySummary(e: PromptExample, target: string): { ok: boolean
   const k = e.intent.specifics.length;
   const words = k === 0 ? "your words checked" : `${k} ${k === 1 ? "phrase" : "phrases"} kept`;
   return { ok: true, text: `${terms} · ${words}` };
+}
+
+// ---------- the "one thought, every agent" example ----------
+
+export interface RetargetExample {
+  utterance: string;
+  repo: { name: string; stack: string[] };
+  terms: TermUse[];
+  renders: Record<string, ExampleRender>;
+  model: string;
+}
+
+/** Validates src/data/retarget.json (written by site/scripts/record-retarget.ts). */
+export function parseRetarget(json: unknown): RetargetExample {
+  if (!isRecord(json) || !isRecord(json.repo) || !isRecord(json.renders) || !isRecord(json._meta)) {
+    throw new Error("retarget: malformed");
+  }
+  if (!Array.isArray(json.terms)) throw new Error("retarget.terms: expected a list");
+  const renders: Record<string, ExampleRender> = {};
+  for (const t of TARGET_ORDER) renders[t.agent] = parseRender(json.renders[t.agent], `retarget.${t.agent}`);
+  return {
+    utterance: str(json.utterance, "retarget.utterance"),
+    repo: {
+      name: str(json.repo.name, "retarget.repo.name"),
+      stack: strings(json.repo.stack, "retarget.repo.stack"),
+    },
+    terms: json.terms.map((t, i) => parseTerm(t, `retarget.terms[${i}]`)),
+    renders,
+    model: str(json._meta.label, "retarget._meta.label"),
+  };
 }

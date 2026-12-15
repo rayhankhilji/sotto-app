@@ -12,29 +12,18 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, watch, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import data from "./src/data/examples.json";
+import retargetData from "./src/data/retarget.json";
 import source from "./src/data/source.json";
-import { type Example, type PromptExample, parseExamples, segments } from "./src/examples.ts";
-import {
-  cardFootHtml,
-  demoHtml,
-  esc,
-  exampleTabsHtml,
-  formatsHtml,
-  glossHtml,
-  markSvg,
-} from "./src/render.ts";
+import { type Example, type PromptExample, parseExamples, parseRetarget } from "./src/examples.ts";
+import { esc, heroHtml, retargetHtml, seesHtml, wordsHtml } from "./src/render.ts";
 
 const HERE = import.meta.dir;
 export const REPO = join(HERE, "..");
 
-function find(examples: Example[], id: string): Example {
+function find(examples: Example[], id: string): PromptExample {
   const e = examples.find((x) => x.id === id);
   if (!e) throw new Error(`examples.json has no "${id}"; run bun site/sync.ts`);
-  return e;
-}
-
-function asPrompt(e: Example): PromptExample {
-  if (e.kind !== "prompt") throw new Error(`${e.id} must be a compiled prompt`);
+  if (e.kind !== "prompt") throw new Error(`${id} must be a compiled prompt`);
   return e;
 }
 
@@ -46,38 +35,6 @@ function lockup(): string {
     .replace(/ role="img" aria-label="Sotto"/, ' aria-hidden="true" focusable="false"')
     .replaceAll("#0F1013", "currentColor")
     .replace(/<circle([^>]*) fill="#FFD43D"/, '<circle$1 class="pt"');
-}
-
-function followupHtml(e: PromptExample): string {
-  return `<div class="agent-said"><span class="label">Claude Code just said</span><p>${esc(e.lastAgentTurn)}</p></div>
-    <p class="said-line"><span class="label">You said</span>“${esc(e.utterance)}”</p>
-    <div class="card"><div class="card-head"><div class="status">${markSvg(18)}<span>Compiled for Claude Code</span></div></div>
-    <div class="well"><pre class="prompt">${esc(e.renders["claude-code"]?.prompt ?? "")}</pre></div>
-    <div class="card-foot">${cardFootHtml(e, "claude-code")}</div></div>`;
-}
-
-/** A few lines around the first added term, with its explanation open. */
-function termHtml(e: PromptExample, target: string): string {
-  const prompt = e.renders[target]?.prompt ?? "";
-  const term = e.terms[0];
-  if (!term) throw new Error(`${e.id} has no added term to show`);
-  // The sentence that applies the term appears in the prompt verbatim; show just that.
-  let excerpt = term.use && prompt.includes(term.use) ? term.use : "";
-  if (!excerpt) {
-    const lines = prompt.split("\n");
-    const at = lines.findIndex((l) => l.toLowerCase().includes(term.term.toLowerCase()));
-    excerpt = lines.slice(Math.max(0, at - 1), at + 1).join("\n");
-  }
-  const body = segments(excerpt, [term])
-    .map((s) =>
-      s.term
-        ? `<span class="term" aria-describedby="g-figure"><span class="t">${esc(s.text)}</span></span>`
-        : esc(s.text),
-    )
-    .join("");
-  return `<p class="said-line"><span class="label">You said</span>“${esc(e.utterance)}”</p>
-    <div class="card"><div class="card-head"><div class="status">${markSvg(18)}<span>${esc(e.repo.name)} · Cursor</span></div></div>
-    <div class="well"><pre class="prompt">${body}</pre>${glossHtml(term, "g-figure").replace('role="tooltip" ', "")}</div></div>`;
 }
 
 async function bundleCss(): Promise<string> {
@@ -107,21 +64,18 @@ async function bundleJs(): Promise<{ name: string; code: string }> {
 
 export async function build(outDir = REPO): Promise<{ html: string; js: string; jsPath: string }> {
   const examples = parseExamples(data);
-  const first = examples[0];
-  if (!first) throw new Error("examples.json is empty");
+  const hero = ["pool-hall", "pool-hall-followup", "platformer-jump"].map((id) => find(examples, id));
   const [css, js] = await Promise.all([bundleCss(), bundleJs()]);
   const logo = lockup();
 
   const slots: Record<string, string> = {
     styles: `<style>${css}</style>`,
     lockup: logo,
-    markbig: markSvg(56),
     model: esc(source.label),
-    tabs: exampleTabsHtml(examples, first.id),
-    demo: demoHtml(first, first.agent),
-    followup: followupHtml(asPrompt(find(examples, "pool-hall-followup"))),
-    formats: formatsHtml(asPrompt(find(examples, "pool-hall"))),
-    term: termHtml(asPrompt(find(examples, "platformer-jump")), "cursor"),
+    hero: heroHtml(hero),
+    sees: seesHtml(find(examples, "pool-hall-followup")),
+    retarget: retargetHtml(parseRetarget(retargetData)),
+    words: wordsHtml(find(examples, "pool-hall")),
     script: `<script type="module" src="/assets/${js.name}"></script>`,
   };
   const template = readFileSync(join(HERE, "src/index.html"), "utf8");

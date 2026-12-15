@@ -1,0 +1,123 @@
+{
+  "_meta": {
+    "model": "openrouter/anthropic/claude-sonnet-5.5",
+    "label": "Claude Sonnet 5.5",
+    "coreCommit": "f4e4f1f",
+    "recordedAt": "2026-12-15",
+    "how": "One compile through @sotto/core (one model call), then core's retarget for each agent with no model call. Recorded with site/scripts/record-retarget.ts."
+  },
+  "id": "harbour-music",
+  "title": "Harbour music",
+  "agent": "claude-code",
+  "utterance": "ok the music in the harbour level, there's a hiccup when it repeats, you can totally hear where the loop starts again, I want it to just keep rolling like the tide. and when you open the pause menu it should go all muffled like you're hearing it from underwater, but don't just turn the volume down, that sounds cheap, and the waves and the gulls should keep going underneath. oh and it has to work on my phone",
+  "repo": {
+    "name": "harbour-days",
+    "stack": [
+      "phaser",
+      "typescript",
+      "vite",
+      "web-audio"
+    ]
+  },
+  "terms": [
+    {
+      "term": "seamless (gapless) looping",
+      "entryId": "audio/seamless-loop",
+      "settles": "Loops play from decoded buffers with sample-accurate loop points, not by restarting an audio element.",
+      "replaces": "hiccup when it repeats",
+      "gloss": "Looping audio with no gap or click at the boundary, using sample-accurate loop points.",
+      "use": "The hiccup where the music repeats is a seamless looping problem: work out how to play the harbour music so the loop point is sample-accurate rather than restarting it."
+    },
+    {
+      "term": "filter cutoff and resonance",
+      "entryId": "audio/filter",
+      "settles": "Brightness and muffling are controlled with a filter, not with volume or EQ hacks.",
+      "replaces": "muffled",
+      "gloss": "Removing frequencies above or below a cutoff, with resonance emphasising the cutoff point.",
+      "use": "The underwater muffled pause sound is a filter cutoff and resonance decision: decide how to muffle the music with a filter rather than by lowering its volume."
+    }
+  ],
+  "renders": {
+    "claude-code": {
+      "prompt": "<goal>\nFix the harbour level music so it just keeps rolling like the tide, and make the pause menu muffle the audio like you're hearing it from underwater.\n</goal>\n\n<approach>\n- The hiccup where the music repeats is a seamless looping problem: work out how to play the harbour music so the loop point is sample-accurate rather than restarting it.\n- The underwater muffled pause sound is a filter cutoff and resonance decision: decide how to muffle the music with a filter rather than by lowering its volume.\n</approach>\n\n<constraints>\n- Pausing must not simply turn the volume down.\n- The waves and the gulls keep playing under the muffled pause menu.\n- It has to work on my phone.\n</constraints>\n\n<done_when>\n- Listening to the harbour music across the repeat point, there is no audible hiccup where the loop starts again.\n- Opening the pause menu makes the music sound muffled as if underwater, while the waves and gulls keep going underneath.\n- The loop and the pause muffling both work on my phone.\n</done_when>\n\n<not_decided>\nIdeas I haven't decided on (ask before building them):\n- Ease the muffling in and out when the pause menu opens and closes so it doesn't pop.\n</not_decided>\n\nWhen you report back, show the checks you ran and what they returned.",
+      "profile": "claude-code/xml@1",
+      "fidelity": {
+        "specificsPreserved": true,
+        "untracedClaims": [],
+        "ungroundedTerms": []
+      }
+    },
+    "codex": {
+      "prompt": "## Goal\nFix the harbour level music so it just keeps rolling like the tide, and make the pause menu muffle the audio like you're hearing it from underwater.\n\n## Constraints\n- The hiccup where the music repeats is a seamless looping problem: work out how to play the harbour music so the loop point is sample-accurate rather than restarting it.\n- The underwater muffled pause sound is a filter cutoff and resonance decision: decide how to muffle the music with a filter rather than by lowering its volume.\n- Pausing must not simply turn the volume down.\n- The waves and the gulls keep playing under the muffled pause menu.\n- It has to work on my phone.\n\n## Done when\n- Listening to the harbour music across the repeat point, there is no audible hiccup where the loop starts again.\n- Opening the pause menu makes the music sound muffled as if underwater, while the waves and gulls keep going underneath.\n- The loop and the pause muffling both work on my phone.\n\n## Ideas I haven't decided on (ask before building them)\n- Ease the muffling in and out when the pause menu opens and closes so it doesn't pop.\n\nImplementation details I haven't specified are your call.",
+      "profile": "codex/md@1",
+      "fidelity": {
+        "specificsPreserved": true,
+        "untracedClaims": [],
+        "ungroundedTerms": []
+      }
+    },
+    "cursor": {
+      "prompt": "Fix the harbour level music so it just keeps rolling like the tide, and make the pause menu muffle the audio like you're hearing it from underwater.\n\n## Approach\n- The hiccup where the music repeats is a seamless looping problem: work out how to play the harbour music so the loop point is sample-accurate rather than restarting it.\n- The underwater muffled pause sound is a filter cutoff and resonance decision: decide how to muffle the music with a filter rather than by lowering its volume.\n\n## Constraints\n- Pausing must not simply turn the volume down.\n- The waves and the gulls keep playing under the muffled pause menu.\n- It has to work on my phone.\n\n## Done when\n- Listening to the harbour music across the repeat point, there is no audible hiccup where the loop starts again.\n- Opening the pause menu makes the music sound muffled as if underwater, while the waves and gulls keep going underneath.\n- The loop and the pause muffling both work on my phone.\n\n## Ideas I haven't decided on (ask before building them)\n- Ease the muffling in and out when the pause menu opens and closes so it doesn't pop.",
+      "profile": "cursor/md@1",
+      "fidelity": {
+        "specificsPreserved": true,
+        "untracedClaims": [],
+        "ungroundedTerms": []
+      }
+    },
+    "gemini-cli": {
+      "prompt": "## Constraints\n- The hiccup where the music repeats is a seamless looping problem: work out how to play the harbour music so the loop point is sample-accurate rather than restarting it.\n- The underwater muffled pause sound is a filter cutoff and resonance decision: decide how to muffle the music with a filter rather than by lowering its volume.\n- Pausing must not simply turn the volume down.\n- The waves and the gulls keep playing under the muffled pause menu.\n- It has to work on my phone.\n\n## Done when\n- Listening to the harbour music across the repeat point, there is no audible hiccup where the loop starts again.\n- Opening the pause menu makes the music sound muffled as if underwater, while the waves and gulls keep going underneath.\n- The loop and the pause muffling both work on my phone.\n\n## Ideas I haven't decided on (ask before building them)\n- Ease the muffling in and out when the pause menu opens and closes so it doesn't pop.\n\n## Task\nFix the harbour level music so it just keeps rolling like the tide, and make the pause menu muffle the audio like you're hearing it from underwater.",
+      "profile": "gemini-cli/md@1",
+      "fidelity": {
+        "specificsPreserved": true,
+        "untracedClaims": [],
+        "ungroundedTerms": []
+      }
+    }
+  },
+  "reply": {
+    "outcome": "Fix the harbour level music so it just keeps rolling like the tide, and make the pause menu muffle the audio like you're hearing it from underwater.",
+    "symptom": "There's a hiccup when the music repeats; you can totally hear where the loop starts again.",
+    "specifics": [
+      "keep rolling like the tide",
+      "like you're hearing it from underwater",
+      "the waves and the gulls should keep going underneath"
+    ],
+    "constraints": [
+      "Pausing must not simply turn the volume down.",
+      "The waves and the gulls keep playing under the muffled pause menu.",
+      "It has to work on my phone."
+    ],
+    "avoid": [
+      "just turning the volume down"
+    ],
+    "doneWhen": [
+      "Listening to the harbour music across the repeat point, there is no audible hiccup where the loop starts again.",
+      "Opening the pause menu makes the music sound muffled as if underwater, while the waves and gulls keep going underneath.",
+      "The loop and the pause muffling both work on my phone."
+    ],
+    "keep": [
+      "waves and gulls ambience",
+      "pause menu"
+    ],
+    "suggestions": [
+      "Ease the muffling in and out when the pause menu opens and closes so it doesn't pop."
+    ],
+    "scope": "normal",
+    "terms": [
+      {
+        "id": "audio/seamless-loop",
+        "replaces": "hiccup when it repeats",
+        "use": "The hiccup where the music repeats is a seamless looping problem: work out how to play the harbour music so the loop point is sample-accurate rather than restarting it."
+      },
+      {
+        "id": "audio/filter",
+        "replaces": "muffled",
+        "use": "The underwater muffled pause sound is a filter cutoff and resonance decision: decide how to muffle the music with a filter rather than by lowering its volume."
+      }
+    ],
+    "question": "",
+    "options": [],
+    "why": ""
+  }
+}

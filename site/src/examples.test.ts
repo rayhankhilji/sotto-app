@@ -60,3 +60,22 @@ describe("keptSpans", () => {
 test("esc escapes HTML-significant characters", () => {
   expect(esc(`<a href="x">'&'</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
 });
+
+describe("the retarget example", () => {
+  test("is real core output: four different renders of one intent, fidelity intact, terms visible", async () => {
+    const { parseRetarget } = await import("./examples.ts");
+    const r = parseRetarget((await import("./data/retarget.json")).default);
+    const prompts = Object.values(r.renders).map((x) => x.prompt);
+    expect(new Set(prompts).size).toBe(4);
+    for (const x of Object.values(r.renders)) {
+      expect(x.fidelity.specificsPreserved).toBe(true);
+      expect(x.fidelity.untracedClaims).toEqual([]);
+      for (const t of r.terms) expect(segments(x.prompt, [t]).some((s) => s.term)).toBe(true);
+    }
+  });
+
+  test("segments matches a lexicon term without its aside", () => {
+    const s = segments("a seamless looping problem", [term("seamless (gapless) looping")]);
+    expect(s.map((x) => x.text)).toEqual(["a ", "seamless looping", " problem"]);
+  });
+});

@@ -22,7 +22,15 @@ test("the site builds into one complete page with a small script and no third-pa
     expect(html).toContain("releases/latest/download/Sotto-AppleSilicon.dmg");
     expect(html).toContain("releases/latest/download/Sotto-Intel.dmg");
     expect(html).not.toMatch(/@import|fonts\.googleapis|<script(?![^>]*type="module" src="\/assets\/main\.)/);
-    expect(new TextEncoder().encode(js).length).toBeLessThan(30_000);
+    // Lean budget (design/DIRECTION-v2.md): all of the page's script under 12 KB gzipped.
+    expect(Bun.gzipSync(new TextEncoder().encode(js)).length).toBeLessThan(12_000);
+    // No data is bundled into the script: the demos read the page.
+    expect(js).not.toContain("pool hall");
+    // Every demo is drawn in its final state, so the page reads without JavaScript.
+    expect(html).toContain("volumetric lighting");
+    expect(html).toContain("&lt;goal&gt;");
+    expect(html).toContain("## Task");
+    expect(html).toMatch(/<textPath[^>]*>ok so the pool hall scene/);
     const files = readdirSync(out, { recursive: true }).map(String);
     for (const f of [
       "index.html",
